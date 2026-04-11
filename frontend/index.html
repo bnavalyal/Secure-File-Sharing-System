@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Share App</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            padding-top: 70px;
+            /* FIX: space for top navbar */
+            padding-bottom: 70px;
+            /* FIX: space for bottom navbar */
+            font-family: 'Segoe UI', sans-serif;
+            background: #f1f3f6;
+            transition: 0.3s;
+        }
+
+        /* DARK MODE */
+        .dark {
+            background: #121212;
+            color: white;
+        }
+
+        .dark .card {
+            background: #1e1e1e;
+        }
+
+        .navbar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 60px;
+            z-index: 100000 !important;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* CONTAINER */
+        .container {
+            padding: 15px;
+            margin-top: 80px;
+            /* ADD THIS */
+            margin-bottom: 80px;
+        }
+
+        /* CARD */
+        .card {
+            background: white;
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        /* BUTTON */
+        .btn {
+            background: linear-gradient(135deg, #6200ea, #9d4edd);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px 5px 0 0;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        /* SEARCH */
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+        }
+
+        /* FILE LIST */
+        .file {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* PROGRESS BAR */
+        .progress {
+            width: 100%;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            width: 0%;
+            background: #6200ea;
+        }
+
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: fixed;
+            /* FIX (already there but kept clean) */
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            /* FIX */
+            z-index: 9999;
+            /* FIX */
+
+            display: flex;
+            background: white;
+            border-top: 1px solid #ccc;
+
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+            /* EXTRA */
+        }
+
+        .bottom-nav div {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .bottom-nav i {
+            display: block;
+        }
+
+        .active {
+            color: #6200ea;
+        }
+
+        /* SECTIONS */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        Secure Share 📁
+    </div>
+
+    <div class="container">
+
+        <!-- HOME -->
+
+        <button class="btn" onclick="goToSender()">Go to Sender</button>
+        <button class="btn" onclick="goToReceiver()">Go to Receiver</button>
+
+        <div id="home" class="section active">
+            <div class="card">
+                <h3>Welcome 👋</h3>
+                <p>Manage your files securely.</p>
+
+                <button class="btn" onclick="continueWithoutLogin()">Continue without Login</button>
+                <button class="btn" onclick="loginUser()">Login for More Features</button>
+            </div>
+
+            <div class="card">
+                <button class="btn" onclick="showSection('upload')">Upload</button>
+                <button class="btn" onclick="showSection('files')">My Files</button>
+            </div>
+        </div>
+
+        <!-- UPLOAD -->
+        <div id="upload" class="section">
+            <div class="card">
+                <h3>Upload File 📤</h3>
+                <input type="file" id="fileInput"><br><br>
+                <button class="btn" onclick="uploadFile()">Upload</button>
+
+                <div class="progress">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILES -->
+        <div id="files" class="section">
+            <div class="card">
+                <h3>Your Files 📁</h3>
+
+                <input type="text" placeholder="Search files..." class="search-box" onkeyup="searchFiles(this.value)">
+
+                <div id="fileList">
+                    <div class="file">file1.pdf</div>
+                    <div class="file">image.png</div>
+                    <div class="file">notes.txt</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div id="settings" class="section">
+            <div class="card">
+                <h3>Settings ⚙</h3>
+                <button class="btn" onclick="toggleDark()">Toggle Dark Mode 🌙</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+        <div onclick="showSection('home')" id="nav-home" class="active">
+            <i class="fa fa-home"></i>
+            Home
+        </div>
+        <div onclick="showSection('upload')" id="nav-upload">
+            <i class="fa fa-upload"></i>
+            Upload
+        </div>
+        <div onclick="showSection('files')" id="nav-files">
+            <i class="fa fa-folder"></i>
+            Files
+        </div>
+        <div onclick="showSection('settings')" id="nav-settings">
+            <i class="fa fa-cog"></i>
+            Settings
+        </div>
+    </div>
+
+    <script>
+
+        function continueWithoutLogin() {
+            localStorage.setItem("isLoggedIn", "false");
+            alert("Continuing without login ⚠️ Limited features");
+        }
+
+        function loginUser() {
+            let name = prompt("Enter username:");
+            let pass = prompt("Enter password:");
+
+            if (name && pass) {
+                localStorage.setItem("isLoggedIn", "true");
+                alert("Login successful ✅");
+            } else {
+                alert("Login failed ❌");
+            }
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+
+            document.querySelectorAll('.bottom-nav div').forEach(n => n.classList.remove('active'));
+            document.getElementById('nav-' + id).classList.add('active');
+        }
+
+        function toggleDark() {
+            document.body.classList.toggle('dark');
+        }
+
+        function uploadFile() {
+            let bar = document.getElementById("progressBar");
+            let width = 0;
+
+            let interval = setInterval(() => {
+                if (width >= 100) clearInterval(interval);
+                else {
+                    width++;
+                    bar.style.width = width + "%";
+                }
+            }, 20);
+        }
+
+        function searchFiles(value) {
+            let files = document.querySelectorAll(".file");
+            files.forEach(f => {
+                f.style.display = f.innerText.toLowerCase().includes(value.toLowerCase()) ? "block" : "none";
+            });
+        }
+    </script>
+
+</body>
+
+</html>

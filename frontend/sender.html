@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <link rel="manifest" href="/manifest.json">
+    <title>Sender</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/particles.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 60px 0 0 0;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0d1b2a;
+            overflow-x: hidden;
+        }
+
+        .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 12px;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 10000;
+        }
+
+        .dropdown-box {
+            position: fixed;
+            top: 10px;
+            right: 20px;
+            z-index: 10001;
+            display: block;
+        }
+
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+
+            backdrop-filter: blur(10px);
+
+            transition: 0.3s;
+        }
+
+        .menu-btn:hover {
+            background: rgba(0, 198, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .menu-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 200px;
+
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+
+            border-radius: 15px;
+            padding: 8px;
+
+            display: none;
+
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+
+            animation: fadeIn 0.3s ease;
+        }
+
+        .menu-dropdown div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            padding: 12px 14px;
+            margin: 4px 0;
+
+            border-radius: 10px;
+            color: white;
+
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .menu-dropdown div:hover {
+            background: rgba(0, 198, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .menu-dropdown div span {
+            font-size: 18px;
+        }
+
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+
+
+        .container-box {
+            width: 500px;
+            padding: 30px;
+            border-radius: 20px;
+
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+            text-align: center;
+
+            position: absolute;
+            top: 60%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        #historySection {
+            position: fixed !important;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+        }
+
+        h2 {
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px #00c6ff;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #7b2cbf, #c77dff);
+            color: white;
+        }
+
+        .encrypt-btn {
+            background: linear-gradient(135deg, #00f5d4, #0bbcd6);
+            color: black;
+        }
+
+        #codeBox {
+            background: white;
+            color: black;
+            font-weight: bold;
+        }
+
+        #qrCanvas {
+            margin-top: 15px;
+        }
+
+        #statusMsg {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .active-section {
+            display: block;
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        body.light {
+            background: linear-gradient(135deg, #f5f7fa, #e4ecf7) !important;
+        }
+
+        /* 🌞 PREMIUM LIGHT MODE FIX */
+
+        body.light h2 {
+            color: #1a1a1a !important;
+            text-shadow: none !important;
+        }
+
+        body.light .top-navbar {
+            color: #111 !important;
+            background: rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        body.light .container-box {
+            background: rgba(255, 255, 255, 0.9) !important;
+            color: #222 !important;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        body.light input {
+            background: rgba(0, 0, 0, 0.05) !important;
+            color: #111 !important;
+        }
+
+        body.light #captchaText {
+            color: #0077b6 !important;
+        }
+
+        body.light #statusMsg {
+            color: #111 !important;
+        }
+
+        body.light .menu-btn {
+            color: black !important;
+        }
+
+        body.light .menu-dropdown {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        body.light .menu-dropdown div {
+            color: #111 !important;
+        }
+
+        body.light .menu-dropdown div:hover {
+            background: rgba(0, 198, 255, 0.1);
+        }
+
+        /* 🔥 Buttons look better in light mode */
+        body.light .upload-btn {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: white;
+        }
+
+        body.light .encrypt-btn {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: white;
+        }
+
+        /* 📜 Logs readability */
+        body.light #serverLogs {
+            color: #0077b6 !important;
+        }
+
+        body.light .container-box {
+            background: rgba(0, 0, 0, 0.05);
+            color: black;
+        }
+
+        body.light input {
+            background: rgba(0, 0, 0, 0.05);
+            color: black;
+        }
+
+        /* ✨ Soft floating glow background */
+
+        body.light::before,
+        body.light::after {
+            content: "";
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(100px);
+        }
+
+        body.light::before {
+            top: 10%;
+            left: 10%;
+            background: rgba(0, 198, 255, 0.25);
+        }
+
+        body.light::after {
+            bottom: 10%;
+            right: 10%;
+            background: rgba(123, 44, 191, 0.25);
+        }
+
+        .menu-dropdown {
+            transition: all 0.2s ease;
+        }
+
+        .container-box {
+            transition: all 0.3s ease;
+        }
+
+        #historyList::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #historyList::-webkit-scrollbar-thumb {
+            background: #00c6ff;
+            border-radius: 10px;
+        }
+
+        #historySection {
+            z-index: 999;
+        }
+
+        #monitorBox::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #monitorBox::-webkit-scrollbar-thumb {
+            background: #00c6ff;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+
+            #copyBtn {
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            .container-box {
+                width: 95%;
+                padding: 20px;
+                top: 55%;
+            }
+
+            #historySection {
+                position: fixed !important;
+                left: 50%;
+                top: 55%;
+                transform: translate(-50%, -50%);
+                z-index: 9999;
+            }
+
+            .main-flex {
+                flex-direction: column;
+            }
+
+            h2 {
+                font-size: 18px;
+            }
+
+            .top-navbar {
+                font-size: 14px;
+            }
+
+            input,
+            button {
+                font-size: 16px;
+            }
+
+            body {
+                padding: 80px 10px 10px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="particles-js"></div>
+
+    <div id="loginPopup" style="
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+z-index:9999;
+">
+
+        <div style="
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    background:rgba(0,0,0,0.9);
+    padding:25px;
+    border-radius:15px;
+    width:300px;
+    text-align:center;
+    color:white;
+    ">
+
+            <h4>🔐 Login</h4>
+
+            <input type="text" id="nameInput" placeholder="Enter Name">
+            <input type="email" id="emailInput" placeholder="Enter Email">
+            <input type="password" id="passwordInput" placeholder="Enter Password">
+
+            <button onclick="loginUser()" class="upload-btn">Login</button>
+            <button onclick="closeLogin()" class="encrypt-btn">Cancel</button>
+
+            <p id="loginMsg"></p>
+
+        </div>
+
+    </div>
+
+    <div class="top-navbar" id="navbarText">🔐 Secure File Sharing</div>
+    <button onclick="toggleTheme()" style="
+position:fixed;
+top:12px;
+left:20px;
+z-index:10001;
+padding:6px 10px;
+border-radius:10px;
+border:none;
+background:rgba(255,255,255,0.1);
+color:white;
+cursor:pointer;
+">
+        🌙
+    </button>
+
+    <div class="dropdown-box">
+        <div class="menu-btn" id="menuButton" onclick="toggleMenu(event)">☰</div>
+
+        <div class="menu-dropdown" id="menuDropdown">
+            <div onclick="event.stopPropagation(); handleMenu('sender')">📤 <span>Sender</span></div>
+            <div onclick="event.stopPropagation(); handleMenu('receiver')">👁 <span>Live Monitor</span></div>
+            <div onclick="event.stopPropagation(); handleMenu('history')">📜 <span>History</span></div>
+            <div id="profileMenu" style="display:none;">👤 <span id="profileName"></span></div>
+            <div id="loginMenu" onclick="goLogin()">🔐 <span>Login</span></div>
+            <div id="logoutMenu" onclick="logout()" style="display:none;">🚪 <span>Logout</span></div>
+        </div>
+    </div>
+
+    <div class="container-box active-section" id="senderSection">
+        <h2>🔐 Sender (Upload & Encrypt)</h2>
+
+        <div class="main-flex" style="display: flex; gap: 20px; flex-wrap: wrap;">
+
+            <!-- LEFT SIDE -->
+            <div style="flex: 1;">
+                <input type="file" id="fileInput" onchange="handleFileChange()">
+
+                <p id="captchaText" style="color:#00f5d4; font-weight:bold;"></p>
+                <input type="text" id="captchaInput" placeholder="Enter CAPTCHA">
+
+                <button class="upload-btn" onclick="uploadFile()">📤 Upload</button>
+                <button class="encrypt-btn" onclick="encryptFile()">🔐 Encrypt</button>
+
+                <p id="statusMsg"></p>
+                <p id="loginHint" style="
+    margin-top:12px;
+    color:#ffd166;
+    font-size:14px;
+    text-shadow: 0 0 10px rgba(255, 209, 102, 0.6);
+    display:none;
+">
+                    🔐 Login to access more features
+                </p>
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div id="resultBox" style="flex: 1; display: none; text-align:center;">
+
+                <input type="text" id="codeBox" readonly>
+
+                <canvas id="qrCanvas"></canvas>
+
+                <div style="margin-top:10px;">
+                    <button id="copyBtn" class="upload-btn" style="display:none;" onclick="copyCode()">
+                        📋 Copy Code
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="container-box" id="liveMonitor"
+        style="display:none; position:fixed; left:50%; top:120px; transform:translateX(-50%); z-index:9999;">
+
+        <h2>👁 Live Access Monitor</h2>
+
+        <button id="monitorBtn" class="upload-btn" onclick="loadAccessMonitor()">
+            🔄 Refresh Activity
+        </button>
+
+        <div id="monitorBox" style="
+        margin-top:15px;
+        text-align:left;
+        max-height:300px;
+        overflow-y:auto;
+        color:#00f5d4;
+    "></div>
+
+    </div>
+
+    </div>
+
+    <div class="container-box section" id="historySection">
+        <h2>📜 History</h2>
+
+        <!-- 🔥 NEW BUTTON -->
+        <button onclick="loadServerLogs()" class="upload-btn">
+            📡 Load Server Logs
+        </button>
+
+        <!-- 🔥 SERVER LOG DISPLAY -->
+        <pre id="serverLogs" style="
+        color:#00f5d4;
+        text-align:left;
+        margin-top:10px;
+        max-height:200px;
+        overflow:auto;
+    "></pre>
+
+        <!-- EXISTING HISTORY -->
+        <div id="historyList" style="
+color:white;
+max-height:250px;
+overflow-y:auto;
+padding-right:5px;
+"></div>
+    </div>
+
+    <script>
+        document.body.addEventListener("click", handleOutsideClick);
+        let attempts = 0;
+        let captcha = "";
+        let uploadedFileName = "";
+
+        function generateCaptcha() {
+            const chars = "ABCDEFGH123456789";
+            captcha = "";
+            for (let i = 0; i < 5; i++) {
+                captcha += chars[Math.floor(Math.random() * chars.length)];
+            }
+            document.getElementById("captchaText").innerText = captcha;
+        }
+
+        function checkCaptcha() {
+            let userInput = document.getElementById("captchaInput").value.trim();
+
+            if (userInput === "") {
+                showMessage("⚠️ Please enter CAPTCHA", "orange");
+                return false;
+            }
+
+            if (userInput !== captcha) {
+                showMessage("❌ Invalid CAPTCHA", "red");
+                generateCaptcha();
+                return false;
+            }
+
+            return true;
+        }
+
+
+        function getBaseURL() {
+            return "http://10.73.31.131:5000";
+        }
+
+        function toggleMenu(event) {
+            event.stopPropagation();  // ✅ MUST
+
+            let menu = document.getElementById("menuDropdown");
+
+            if (menu.style.display === "block") {
+                menu.style.display = "none";
+            } else {
+                menu.style.display = "block";
+            }
+        }
+
+        function handleMenu(value) {
+
+            // CLOSE EVERYTHING FIRST
+            document.getElementById("senderSection").classList.remove("active-section");
+
+            let live = document.getElementById("liveMonitor");
+            live.classList.remove("active-section");
+            live.style.display = "none";
+
+            document.getElementById("historySection").classList.remove("active-section");
+
+            // OPEN SELECTED
+            if (value === "sender") {
+                document.getElementById("senderSection").classList.add("active-section");
+            }
+
+            if (value === "receiver") {
+                live.style.display = "block";
+                live.classList.add("active-section");
+                loadAccessMonitor();
+            }
+
+            if (value === "history") {
+                document.getElementById("historySection").classList.add("active-section");
+            }
+        }
+
+        function showMessage(msg, color) {
+            let el = document.getElementById("statusMsg");
+            el.innerText = msg;
+            el.style.color = color;
+        }
+
+        function uploadFile() {
+            if (!checkCaptcha()) return;
+
+            let file = document.getElementById("fileInput").files[0];
+
+            if (!file) {
+                showMessage("❌ Please select a file", "red");
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append("file", file);
+
+            fetch("/upload", {
+                method: "POST",
+                body: formData
+            })
+                .then(res => res.json())  // 🔥 THIS WAS MISSING
+                .then(data => {
+
+                    uploadedFileName = data.filename;
+
+                    showMessage("✅ Uploaded successfully", "lightgreen");
+
+                    // KEEP CAPTCHA SAME
+
+                    // RESET UI
+                    document.getElementById("codeBox").value = "";
+                    document.getElementById("resultBox").style.display = "none";
+
+                    // CLEAR QR
+                    let canvas = document.getElementById("qrCanvas");
+                    let ctx = canvas.getContext("2d");
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                });
+        }
+
+        function encryptFile() {
+
+            console.log("Login status:", sessionStorage.getItem("isLoggedIn"));
+
+            if (!checkCaptcha()) return;
+
+            if (!uploadedFileName) {
+                showMessage("⚠️ Upload file first", "orange");
+                return;
+            }
+
+            fetch("/encrypt", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ filename: uploadedFileName })
+            })
+                .then(res => res.json())
+                .then(data => {
+
+                    let code = data.code;
+                    // ✅ TRACK LINK GENERATION (WORKS FOR YOUR CASE)
+                    if (sessionStorage.getItem("isLoggedIn") === "true") {
+
+                        let logs = JSON.parse(localStorage.getItem("accessLogs")) || [];
+
+                        if (code && sessionStorage.getItem("userName")) {
+
+                            logs.push({
+                                code: code,
+                                user: sessionStorage.getItem("userName"),
+                                time: new Date().toLocaleString(),
+                                action: "Link Generated"
+                            });
+
+                        }
+
+                        localStorage.setItem("accessLogs", JSON.stringify(logs));
+                    }
+                    document.getElementById("codeBox").value = code;
+
+                    // ✅ FULL LINK FOR GOOGLE LENS
+                    let url = getBaseURL() + "/download/" + code;
+
+                    document.getElementById("resultBox").style.display = "block";
+
+                    QRCode.toCanvas(document.getElementById("qrCanvas"), url);
+
+                    let isLoggedIn = sessionStorage.getItem("isLoggedIn");
+
+                    if (isLoggedIn === "true") {
+                        document.getElementById("copyBtn").style.display = "block";
+                    } else {
+                        document.getElementById("copyBtn").style.display = "none";
+                    }
+                });
+        }
+
+        function downloadFile() {
+
+            let code = document.getElementById("receiveCode").value;
+
+            if (!code) {
+                document.getElementById("receiveMsg").innerText = "❌ Enter code first";
+                return;
+            }
+
+            attempts++;
+
+            if (attempts > 3) {
+                document.getElementById("receiveMsg").innerText = "❌ Too many attempts. Try later.";
+                return;
+            }
+
+            // ✅ ACCESS TRACKING (ONLY AFTER LOGIN)
+            if (sessionStorage.getItem("isLoggedIn") === "true") {
+
+                let logs = JSON.parse(localStorage.getItem("accessLogs")) || [];
+
+                if (code && sessionStorage.getItem("userName")) {
+
+                    logs.push({
+                        code: code,
+                        user: sessionStorage.getItem("userName"),
+                        time: new Date().toLocaleString(),
+                        action: "Download"
+                    });
+
+                }
+
+                localStorage.setItem("accessLogs", JSON.stringify(logs));
+            }
+
+            window.open(getBaseURL() + "/download/" + code, "_blank");
+        }
+
+        function updateHistory() {
+
+            let isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
+
+            let list = document.getElementById("historyList");
+
+            if (!isLoggedIn) {
+                list.innerHTML = "🔐 Login required to view history";
+                return;
+            }
+
+            list.innerHTML = "";
+
+            let historyData = JSON.parse(localStorage.getItem("fileHistory")) || [];
+
+            historyData.forEach(item => {
+                let div = document.createElement("div");
+
+                div.innerHTML = `
+👁 Code: ${item.code}<br>
+👤 User: ${item.user}<br>
+⚡ Action: ${item.action}<br>
+🕒 Time: ${item.time}
+`;
+
+                div.style.padding = "8px";
+                div.style.textAlign = "left";
+
+                list.appendChild(div);
+            });
+
+            // ✅ 👉 ADD YOUR CODE HERE (VERY IMPORTANT POSITION)
+
+            let logs = JSON.parse(localStorage.getItem("accessLogs")) || [];
+
+            logs.forEach(log => {
+
+                let div = document.createElement("div");
+
+                div.innerHTML = `
+        👁 Code: ${log.code}<br>
+        👤 User: ${log.user}<br>
+        🕒 Time: ${log.time}
+        <hr style="opacity:0.2;">
+        `;
+
+                div.style.padding = "8px";
+                div.style.textAlign = "left";
+
+                list.appendChild(div);
+            });
+
+        }
+
+        window.addEventListener("load", function () {
+            particlesJS("particles-js", {
+                particles: {
+                    number: { value: 80 },
+                    color: { value: "#00c6ff" },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.5 },
+                    size: { value: 3 },
+                    line_linked: {
+                        enable: true,
+                        distance: 150,
+                        color: "#00c6ff",
+                        opacity: 0.4,
+                        width: 1
+                    },
+                    move: { enable: true, speed: 3 }
+                }
+            });
+        });
+
+        window.onload = function () {
+
+            let isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
+            let user = sessionStorage.getItem("userName");
+
+            // ✅ SHOW MESSAGE
+            if (!isLoggedIn) {
+                document.getElementById("loginHint").style.display = "block";
+            }
+
+            // ✅ EXISTING LOGIN CODE
+            if (isLoggedIn && user) {
+                document.getElementById("profileMenu").style.display = "block";
+                document.getElementById("logoutMenu").style.display = "block";
+                document.getElementById("loginMenu").style.display = "none";
+
+                document.getElementById("profileName").innerText = user;
+
+                document.getElementById("navbarText").innerText =
+                    "🔐 Secure File Sharing | 👤 " + user;
+
+                document.getElementById("monitorBtn").style.display = "block";
+            }
+
+            generateCaptcha();
+            updateHistory();
+        };
+
+        function loadAccessMonitor() {
+            let box = document.getElementById("monitorBox");
+            box.innerHTML = "";
+
+            let isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
+
+            if (!isLoggedIn) return;
+
+            let logs = JSON.parse(localStorage.getItem("accessLogs")) || [];
+
+            if (logs.length === 0) {
+                box.innerHTML = "⚠️ No activity yet";
+                return;
+            }
+
+            logs.reverse().forEach(log => {
+                let div = document.createElement("div");
+
+                div.innerHTML = `
+👤 ${log.user} accessed<br>
+🔑 Code: ${log.code}<br>
+🕒 ${log.time}<br>
+📥 Action: ${log.action || "Download"}
+<hr style="opacity:0.2;">
+`;
+
+                div.style.padding = "8px";
+                box.appendChild(div);
+            });
+        }
+
+        function goLogin() {
+            document.getElementById("loginPopup").style.display = "block";
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            location.reload();
+        }
+
+        function closeLogin() {
+            document.getElementById("loginPopup").style.display = "none";
+        }
+
+        function loginUser() {
+
+            let name = document.getElementById("nameInput").value.trim();
+            let email = document.getElementById("emailInput").value.trim();
+            let password = document.getElementById("passwordInput").value.trim();
+
+            if (!name || !email || !password) {
+                document.getElementById("loginMsg").innerText = "⚠️ Please fill all fields!";
+                return;
+            }
+
+            sessionStorage.setItem("isLoggedIn", "true");
+            sessionStorage.setItem("userName", name);
+
+            document.getElementById("loginPopup").style.display = "none";
+
+            document.getElementById("profileMenu").style.display = "block";
+            document.getElementById("logoutMenu").style.display = "block";
+            document.getElementById("loginMenu").style.display = "none";
+
+            document.getElementById("profileName").innerText = name;
+            document.getElementById("navbarText").innerText =
+                "🔐 Secure File Sharing | 👤 " + name;
+
+            document.getElementById("monitorBtn").style.display = "block"; // ✅ FIX
+
+            showMessage("👤 Logged in successfully", "lightgreen");
+            updateHistory();
+            document.getElementById("loginHint").style.display = "none";
+        }
+
+        window.onclick = function (event) {
+            let popup = document.getElementById("loginPopup");
+
+            if (event.target === popup) {
+                popup.style.display = "none";
+            }
+            // ❌ REMOVED WRONG LINE HERE
+        };
+
+        function toggleTheme() {
+            if (document.body.classList.contains("light")) {
+                document.body.classList.remove("light");
+                localStorage.setItem("theme", "dark");
+            } else {
+                document.body.classList.add("light");
+                localStorage.setItem("theme", "light");
+            }
+        }
+
+        function loadServerLogs() {
+
+            let isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
+
+            if (!isLoggedIn) {
+                document.getElementById("serverLogs").innerText =
+                    "🔐 Login required to view server logs";
+                return;
+            }
+
+            fetch("/logs")
+                .then(res => res.text())
+                .then(data => {
+                    document.getElementById("serverLogs").innerText = data;
+                })
+                .catch(() => {
+                    document.getElementById("serverLogs").innerText = "❌ Failed to load logs";
+                });
+        }
+
+
+        function copyCode() {
+            let copyText = document.getElementById("codeBox");
+
+            if (!copyText.value) {
+                showMessage("⚠️ No code to copy", "orange");
+                return;
+            }
+
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); // for mobile
+
+            try {
+                document.execCommand("copy");
+                showMessage("📋 Code copied: " + copyText.value, "lightgreen");
+            } catch (err) {
+                showMessage("❌ Copy failed", "red");
+            }
+        }
+
+        const monitor = document.getElementById("liveMonitor");
+
+        // prevent close when clicking inside
+        monitor.addEventListener("click", function (e) {
+            e.stopPropagation();
+        });
+
+        function handleOutsideClick(event) {
+
+            let monitor = document.getElementById("liveMonitor");
+            let historyBox = document.getElementById("historySection");
+            let menu = document.getElementById("menuDropdown");
+            let button = document.querySelector(".menu-btn");
+
+            // ✅ CLOSE MENU
+            if (menu && !menu.contains(event.target) && !button.contains(event.target)) {
+                menu.style.display = "none";
+            }
+
+            // ✅ CLOSE LIVE MONITOR
+            if (
+                monitor &&
+                monitor.style.display === "block" &&
+                !monitor.contains(event.target)
+            ) {
+                monitor.style.display = "none";
+                monitor.classList.remove("active-section");
+            }
+
+            // ✅ CLOSE HISTORY
+            if (
+                historyBox &&
+                historyBox.classList.contains("active-section") &&
+                !historyBox.contains(event.target)
+            ) {
+                historyBox.classList.remove("active-section");
+            }
+        }
+
+        function handleFileChange() {
+            generateCaptcha(); // 🔥 CHANGE CAPTCHA ONLY WHEN NEW FILE SELECTED
+
+            // OPTIONAL: clear old input
+            document.getElementById("captchaInput").value = "";
+
+            showMessage("🔄 New file selected, enter new CAPTCHA", "orange");
+        }
+    </script>
+</body>
+
+</html>
